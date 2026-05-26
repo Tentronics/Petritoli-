@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Petritoli 🇮🇹">
+<meta name="theme-color" content="#b07a3a">
+<title>Petritoli Italiano</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+html,body{height:100%;overscroll-behavior:none;}
+body{
+  min-height:100dvh;
+  background:linear-gradient(155deg,#fdf6eb 0%,#f5e8d4 55%,#e8d5bc 100%);
+  font-family:'Cormorant Garamond',Georgia,serif;
+  overflow-x:hidden;
+  user-select:none;
+}
+#app{
+  min-height:100dvh;
+  display:flex;flex-direction:column;
+  padding-top:max(env(safe-area-inset-top),20px);
+  padding-bottom:max(env(safe-area-inset-bottom),16px);
+}
+
+/* HEADER */
+.hdr{padding:8px 22px 4px;}
+.hdr-eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#b07a3a;margin-bottom:3px;}
+.hdr-title{font-size:22px;font-weight:700;color:#3a2a12;line-height:1.2;}
+.hdr-date{font-size:12px;color:#9a8070;margin-top:2px;font-style:italic;}
+
+/* TABS */
+.tabs-scroll{
+  padding:10px 14px 6px;
+  display:flex;gap:7px;
+  overflow-x:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.tabs-scroll::-webkit-scrollbar{display:none;}
+.tab{
+  flex-shrink:0;
+  padding:8px 14px;border-radius:22px;
+  border:2px solid transparent;
+  background:rgba(255,255,255,0.55);
+  backdrop-filter:blur(6px);
+  color:#6b5040;font-size:13px;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  cursor:pointer;
+  display:flex;align-items:center;gap:5px;
+  transition:all .22s;
+  white-space:nowrap;
+}
+.tab.active{color:#fff;font-weight:700;}
+
+/* SUB */
+.sub{padding:2px 22px 6px;font-size:12px;color:#9a8070;font-style:italic;}
+
+/* MAIN */
+.main{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:0 16px;gap:12px;
+}
+
+/* DOTS */
+.dots{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:300px;}
+.dot{height:7px;border-radius:4px;background:#ddd0be;transition:all .3s;}
+
+/* BADGE */
+.badge{font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:3px 12px;border-radius:20px;}
+
+/* CARD */
+.card-wrap{width:100%;max-width:370px;perspective:1100px;cursor:pointer;}
+.card-inner{position:relative;width:100%;height:270px;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.4,0,.2,1);}
+.card-inner.flipped{transform:rotateY(180deg);}
+.card-face{
+  position:absolute;inset:0;border-radius:24px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 24px;overflow:hidden;
+}
+.card-front{
+  background:linear-gradient(145deg,#fffdf8,#f4eada);
+  box-shadow:0 8px 32px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.06);
+}
+.card-back{transform:rotateY(180deg);}
+.deco{position:absolute;border-radius:50%;pointer-events:none;}
+
+.card-lang{font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px;}
+.card-de{font-size:30px;font-weight:700;color:#3a2a1a;text-align:center;line-height:1.25;max-width:100%;}
+.card-it{font-size:30px;font-weight:700;color:#fff;text-align:center;line-height:1.2;margin-bottom:16px;max-width:100%;}
+
+/* sentence mode — smaller text for longer strings */
+.card-de.sentence{font-size:22px;line-height:1.35;}
+.card-it.sentence{font-size:22px;line-height:1.35;}
+
+.card-hint{font-size:12px;font-style:italic;margin-top:16px;}
+
+/* SPEAK */
+.speak-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);
+  border-radius:24px;padding:9px 18px;
+  cursor:pointer;color:#fff;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-style:italic;font-size:15px;
+  transition:all .2s;max-width:100%;
+}
+.speak-btn.active{background:rgba(255,255,255,.32);transform:scale(.96);}
+.speak-icon{font-size:17px;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+.speak-btn.active .speak-icon{animation:pulse .65s infinite;}
+
+/* NAV */
+.nav{display:flex;align-items:center;gap:14px;}
+.nav-btn{width:52px;height:52px;border-radius:50%;border:none;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.nav-btn:disabled{background:#eedccc;color:#c4b4a4;cursor:default;}
+.nav-prev:not(:disabled){background:#e4d0b8;color:#6b4a2a;box-shadow:0 2px 8px rgba(0,0,0,.09);}
+.nav-count{font-size:13px;color:#8a7a6a;font-style:italic;min-width:52px;text-align:center;}
+.nav-next:not(:disabled){color:#fff;}
+
+.hint-txt{font-size:11px;color:#bba890;font-style:italic;text-align:center;}
+.footer{padding:8px 22px 2px;text-align:center;font-size:11px;color:#b09070;font-style:italic;}
+
+@keyframes fadeOut{to{opacity:0;transform:translateX(var(--tx))}}
+@keyframes fadeIn{from{opacity:0;transform:translateX(var(--tx-from))}}
+.card-wrap.out{animation:fadeOut .18s ease forwards;}
+.card-wrap.in{animation:fadeIn .18s ease forwards;}
+
+/* UNTERHALTUNG special label */
+.cat-label{
+  font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:rgba(255,255,255,.65);margin-bottom:6px;
+  font-family:'Cormorant Garamond',Georgia,serif;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-eyebrow">🇮🇹 Petritoli Italiano</div>
+    <div class="hdr-title">Buongiorno, Stephan &amp; Natasha!</div>
+    <div class="hdr-date" id="dateEl"></div>
+  </div>
+  <div class="tabs-scroll" id="tabsEl"></div>
+  <div class="sub" id="subEl"></div>
+  <div class="main">
+    <div class="dots" id="dotsEl"></div>
+    <div class="badge" id="badgeEl"></div>
+    <div class="card-wrap" id="cardWrap">
+      <div class="card-inner" id="cardInner">
+        <div class="card-face card-front">
+          <div class="deco" style="width:90px;height:90px;bottom:-25px;right:-25px;background:rgba(176,122,58,.12)"></div>
+          <div class="deco" style="width:55px;height:55px;top:-18px;left:-18px;background:rgba(176,122,58,.08)"></div>
+          <div class="card-lang" id="frontLang" style="color:#b07a3a;opacity:.8">Auf Deutsch</div>
+          <div class="card-de" id="cardDe"></div>
+          <div class="card-hint" style="color:#8a7a6a">Tippen zum Umdrehen ↩</div>
+        </div>
+        <div class="card-face card-back" id="cardBack">
+          <div class="deco" style="width:90px;height:90px;bottom:-25px;right:-25px;background:rgba(255,255,255,.1)"></div>
+          <div class="deco" style="width:55px;height:55px;top:-18px;left:-18px;background:rgba(255,255,255,.07)"></div>
+          <div class="card-lang" style="color:rgba(255,255,255,.7)">In italiano</div>
+          <div class="cat-label" id="catLabel" style="display:none"></div>
+          <div class="card-it" id="cardIt"></div>
+          <button class="speak-btn" id="speakBtn" onclick="handleSpeak(event)">
+            <span class="speak-icon" id="speakIcon">▶</span>
+            <span id="speakPro"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="nav-btn nav-prev" id="prevBtn" onclick="navigate(-1)">‹</button>
+      <div class="nav-count" id="countEl"></div>
+      <button class="nav-btn nav-next" id="nextBtn" onclick="navigate(1)">›</button>
+    </div>
+    <div class="hint-txt">Tippen · Wischen zum Weiterblättern</div>
+  </div>
+  <div class="footer">💡 Ogni giorno — täglich ein neuer Mix!</div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   VOCABULARY  (60-100 entries per scene)
+   Format: {de, it, pro}
+   Unterhaltung: {de, it, pro, cat}
+   ═══════════════════════════════════════ */
+const V = {
+
+supermercato:{label:"Supermercato",emoji:"🛒",color:"#b85c38",words:[
+  {de:"Guten Morgen!",it:"Buongiorno!",pro:"bwon-JOR-no!"},
+  {de:"Guten Tag!",it:"Buon pomeriggio!",pro:"bwon po-me-RID-jo!"},
+  {de:"Auf Wiedersehen!",it:"Arrivederci!",pro:"ar-ri-ve-DER-chi!"},
+  {de:"Danke!",it:"Grazie!",pro:"GRA-tsye!"},
+  {de:"Bitte sehr!",it:"Prego!",pro:"PRE-go!"},
+  {de:"Entschuldigung",it:"Mi scusi",pro:"mi SKU-zi"},
+  {de:"Wie viel kostet das?",it:"Quanto costa?",pro:"KWAN-to KOS-ta?"},
+  {de:"Wo ist…?",it:"Dov'è…?",pro:"do-VEH?"},
+  {de:"Ich suche…",it:"Cerco…",pro:"CHER-ko"},
+  {de:"Haben Sie…?",it:"Avete…?",pro:"a-VE-te?"},
+  {de:"der Einkaufswagen",it:"il carrello",pro:"il ka-REL-lo"},
+  {de:"der Einkaufskorb",it:"il cestino",pro:"il ches-TEE-no"},
+  {de:"die Tüte",it:"la busta",pro:"la BUS-ta"},
+  {de:"die Kasse",it:"la cassa",pro:"la KAS-sa"},
+  {de:"das Angebot",it:"l'offerta",pro:"lof-FER-ta"},
+  {de:"der Preis",it:"il prezzo",pro:"il PRET-tso"},
+  {de:"teuer",it:"caro",pro:"KA-ro"},
+  {de:"günstig",it:"economico",pro:"e-ko-NO-mi-ko"},
+  {de:"Brot",it:"il pane",pro:"il PA-ne"},
+  {de:"das Brötchen",it:"il panino",pro:"il pa-NEE-no"},
+  {de:"Milch",it:"il latte",pro:"il LAT-te"},
+  {de:"Butter",it:"il burro",pro:"il BUR-ro"},
+  {de:"Käse",it:"il formaggio",pro:"il for-MAD-jo"},
+  {de:"Parmesan",it:"il parmigiano",pro:"il par-mi-JA-no"},
+  {de:"Mozzarella",it:"la mozzarella",pro:"la mot-tsa-REL-la"},
+  {de:"Joghurt",it:"lo yogurt",pro:"lo YO-gurt"},
+  {de:"Eier",it:"le uova",pro:"le wO-va"},
+  {de:"Schinken",it:"il prosciutto",pro:"il pro-SHUT-to"},
+  {de:"Salami",it:"il salame",pro:"il sa-LA-me"},
+  {de:"Wurst",it:"la salsiccia",pro:"la sal-SIT-cha"},
+  {de:"Hähnchen",it:"il pollo",pro:"il POL-lo"},
+  {de:"Rindfleisch",it:"il manzo",pro:"il MAN-tso"},
+  {de:"Schweinefleisch",it:"il maiale",pro:"il ma-YA-le"},
+  {de:"Lammfleisch",it:"l'agnello",pro:"lan-YEL-lo"},
+  {de:"Fisch",it:"il pesce",pro:"il PE-she"},
+  {de:"Thunfisch",it:"il tonno",pro:"il TON-no"},
+  {de:"Garnelen",it:"i gamberi",pro:"i GAM-be-ri"},
+  {de:"Olivenöl",it:"l'olio d'oliva",pro:"LOH-lyo do-LEE-va"},
+  {de:"Essig",it:"l'aceto",pro:"la-CHE-to"},
+  {de:"Salz",it:"il sale",pro:"il SA-le"},
+  {de:"Pfeffer",it:"il pepe",pro:"il PE-pe"},
+  {de:"Zucker",it:"lo zucchero",pro:"lo TSUK-ke-ro"},
+  {de:"Mehl",it:"la farina",pro:"la fa-REE-na"},
+  {de:"Nudeln / Pasta",it:"la pasta",pro:"la PAS-ta"},
+  {de:"Reis",it:"il riso",pro:"il REE-zo"},
+  {de:"Tomaten (Dose)",it:"i pomodori pelati",pro:"i po-mo-DO-ri pe-LA-ti"},
+  {de:"Tomatensauce",it:"la passata di pomodoro",pro:"la pas-SA-ta di po-mo-DO-ro"},
+  {de:"Wein",it:"il vino",pro:"il VEE-no"},
+  {de:"Rotwein",it:"il vino rosso",pro:"il VEE-no ROS-so"},
+  {de:"Weißwein",it:"il vino bianco",pro:"il VEE-no BYAN-ko"},
+  {de:"Bier",it:"la birra",pro:"la BEE-ra"},
+  {de:"Wasser still",it:"acqua naturale",pro:"AK-kwa na-tu-RA-le"},
+  {de:"Wasser sprudelnd",it:"acqua frizzante",pro:"AK-kwa frit-ZAN-te"},
+  {de:"Orangensaft",it:"il succo d'arancia",pro:"il SUK-ko da-RAN-cha"},
+  {de:"Kaffee",it:"il caffè",pro:"il kaf-FEH"},
+  {de:"Obst",it:"la frutta",pro:"la FROOT-ta"},
+  {de:"Äpfel",it:"le mele",pro:"le ME-le"},
+  {de:"Birnen",it:"le pere",pro:"le PE-re"},
+  {de:"Pfirsiche",it:"le pesche",pro:"le PES-ke"},
+  {de:"Erdbeeren",it:"le fragole",pro:"le FRA-go-le"},
+  {de:"Kirschen",it:"le ciliegie",pro:"le chi-LYE-je"},
+  {de:"Wassermelone",it:"l'anguria",pro:"lan-GU-rya"},
+  {de:"Feigen",it:"i fichi",pro:"i FEE-ki"},
+  {de:"Trauben",it:"l'uva",pro:"lu-VA"},
+  {de:"Zitronen",it:"i limoni",pro:"i li-MO-ni"},
+  {de:"Orangen",it:"le arance",pro:"le a-RAN-che"},
+  {de:"Gemüse",it:"la verdura",pro:"la ver-DU-ra"},
+  {de:"Tomaten",it:"i pomodori",pro:"i po-mo-DO-ri"},
+  {de:"Zucchini",it:"le zucchine",pro:"le tsuk-KEE-ne"},
+  {de:"Aubergine",it:"la melanzana",pro:"la me-lan-TSA-na"},
+  {de:"Paprika",it:"il peperone",pro:"il pe-pe-RO-ne"},
+  {de:"Salat",it:"l'insalata",pro:"lin-sa-LA-ta"},
+  {de:"Knoblauch",it:"l'aglio",pro:"LAL-yo"},
+  {de:"Zwiebeln",it:"le cipolle",pro:"le chi-POL-le"},
+  {de:"Kartoffeln",it:"le patate",pro:"le pa-TA-te"},
+  {de:"Basilikum",it:"il basilico",pro:"il ba-ZEE-li-ko"},
+  {de:"Rosmarin",it:"il rosmarino",pro:"il roz-ma-REE-no"},
+  {de:"Klopapier",it:"la carta igienica",pro:"la KAR-ta i-JYE-ni-ka"},
+  {de:"Waschmittel",it:"il detersivo",pro:"il de-ter-SEE-vo"},
+  {de:"Sonnencreme",it:"la crema solare",pro:"la KRE-ma so-LA-re"},
+  {de:"Hundefutter",it:"il cibo per cani",pro:"il CHI-bo per KA-ni"},
+]},
+
+caffe:{label:"Caffè",emoji:"☕",color:"#6b4232",words:[
+  {de:"Guten Morgen!",it:"Buongiorno!",pro:"bwon-JOR-no!"},
+  {de:"einen Espresso, bitte",it:"Un espresso, per favore",pro:"un es-PRES-so per fa-VO-re"},
+  {de:"einen Cappuccino, bitte",it:"Un cappuccino, per favore",pro:"un kap-pu-CHEE-no per fa-VO-re"},
+  {de:"einen Macchiato, bitte",it:"Un caffè macchiato, per favore",pro:"un kaf-FEH mak-YA-to per fa-VO-re"},
+  {de:"einen Milchkaffee",it:"Un caffè latte",pro:"un kaf-FEH LAT-te"},
+  {de:"einen Eiskaffee",it:"Un caffè freddo",pro:"un kaf-FEH FRED-do"},
+  {de:"einen Tee, bitte",it:"Un tè, per favore",pro:"un TEH per fa-VO-re"},
+  {de:"mit Milch",it:"con latte",pro:"kon LAT-te"},
+  {de:"ohne Zucker",it:"senza zucchero",pro:"SEN-tsa TSUK-ke-ro"},
+  {de:"ein Glas Wasser",it:"un bicchiere d'acqua",pro:"un bik-KYE-re DAK-kwa"},
+  {de:"einen Fruchtsaft",it:"un succo di frutta",pro:"un SUK-ko di FROOT-ta"},
+  {de:"eine Limonade",it:"una limonata",pro:"u-na li-mo-NA-ta"},
+  {de:"das Hörnchen",it:"il cornetto",pro:"il kor-NET-to"},
+  {de:"das Croissant mit Füllung",it:"il cornetto ripieno",pro:"il kor-NET-to ri-PYE-no"},
+  {de:"die Brioche",it:"la brioche",pro:"la bri-OSH"},
+  {de:"der Kuchen",it:"la torta",pro:"la TOR-ta"},
+  {de:"das Tiramisu",it:"il tiramisù",pro:"il ti-ra-mi-SU"},
+  {de:"das Eis",it:"il gelato",pro:"il je-LA-to"},
+  {de:"die Erdbeertorte",it:"la crostata di fragole",pro:"la kro-STA-ta di FRA-go-le"},
+  {de:"draußen sitzen",it:"fuori, per favore",pro:"fwO-ri per fa-VO-re"},
+  {de:"drinnen sitzen",it:"dentro, per favore",pro:"DEN-tro per fa-VO-re"},
+  {de:"im Schatten",it:"all'ombra",pro:"al-OM-bra"},
+  {de:"Die Rechnung, bitte",it:"Il conto, per favore",pro:"il KON-to per fa-VO-re"},
+  {de:"Zahlen, bitte!",it:"Posso pagare?",pro:"POS-so pa-GA-re?"},
+  {de:"Getrennt zahlen",it:"Conti separati",pro:"KON-ti se-pa-RA-ti"},
+  {de:"Zum Wohl!",it:"Cin cin!",pro:"chin chin!"},
+  {de:"Sehr gut!",it:"Ottimo!",pro:"OT-ti-mo!"},
+  {de:"Köstlich!",it:"Buonissimo!",pro:"bwo-NIS-si-mo!"},
+  {de:"Wann öffnen Sie?",it:"A che ora aprite?",pro:"a ke O-ra a-PREE-te?"},
+  {de:"Wann schließen Sie?",it:"A che ora chiudete?",pro:"a ke O-ra kyu-DE-te?"},
+  {de:"Haben Sie WLAN?",it:"Avete il Wi-Fi?",pro:"a-VE-te il wi-FI?"},
+  {de:"Ist das mit Mandeln?",it:"C'è la mandorla?",pro:"cheh la MAN-dor-la?"},
+  {de:"Ich bin allergisch gegen…",it:"Sono allergico a…",pro:"SO-no al-LER-ji-ko a"},
+  {de:"glutenfrei",it:"senza glutine",pro:"SEN-tsa GLU-ti-ne"},
+  {de:"laktosefrei",it:"senza lattosio",pro:"SEN-tsa lat-TO-zyo"},
+  {de:"Auf Wiedersehen!",it:"Arrivederci!",pro:"ar-ri-ve-DER-chi!"},
+  {de:"Bis morgen!",it:"A domani!",pro:"a do-MA-ni!"},
+  {de:"Einen Kaffee zum Mitnehmen",it:"Un caffè da portare via",pro:"un kaf-FEH da por-TA-re VYA"},
+  {de:"warm oder kalt?",it:"caldo o freddo?",pro:"KAL-do o FRED-do?"},
+  {de:"der Zucker ist auf dem Tisch",it:"lo zucchero è sul tavolo",pro:"lo TSUK-ke-ro eh sul TA-vo-lo"},
+  {de:"Kann ich bitte Servietten haben?",it:"Posso avere dei tovaglioli?",pro:"POS-so a-VE-re dei to-val-YO-li?"},
+  {de:"ein weiteres, bitte",it:"un altro, per favore",pro:"un AL-tro per fa-VO-re"},
+  {de:"das Gleiche nochmal",it:"Lo stesso ancora",pro:"lo STES-so an-KO-ra"},
+]},
+
+ristorante:{label:"Ristorante",emoji:"🍝",color:"#9b2335",words:[
+  {de:"Guten Abend!",it:"Buonasera!",pro:"bwo-na-SE-ra!"},
+  {de:"Einen Tisch für zwei",it:"Un tavolo per due",pro:"un TA-vo-lo per DU-e"},
+  {de:"Einen Tisch für vier",it:"Un tavolo per quattro",pro:"un TA-vo-lo per KWAT-tro"},
+  {de:"Haben Sie reserviert?",it:"Avete prenotato?",pro:"a-VE-te pre-no-TA-to?"},
+  {de:"Reservierung auf Tente",it:"Prenotazione a nome Tente",pro:"pre-no-ta-TSYO-ne a NO-me TEN-te"},
+  {de:"Wir haben keine Reservierung",it:"Non abbiamo prenotato",pro:"non ab-BYA-mo pre-no-TA-to"},
+  {de:"Ist dieser Tisch frei?",it:"È libero questo tavolo?",pro:"eh LEE-be-ro KWES-to TA-vo-lo?"},
+  {de:"draußen sitzen",it:"fuori, per favore",pro:"fwO-ri per fa-VO-re"},
+  {de:"die Speisekarte",it:"il menù",pro:"il me-NU"},
+  {de:"die Tageskarte",it:"il menù del giorno",pro:"il me-NU del JOR-no"},
+  {de:"Was empfehlen Sie?",it:"Cosa consiglia?",pro:"KO-sa kon-SIL-ya?"},
+  {de:"Was ist die Spezialität?",it:"Qual è la specialità?",pro:"kwal EH la spe-cha-li-TA?"},
+  {de:"Ich nehme…",it:"Prendo…",pro:"PREN-do"},
+  {de:"Wir nehmen…",it:"Prendiamo…",pro:"pren-DYA-mo"},
+  {de:"Noch nicht, danke",it:"Non ancora, grazie",pro:"non an-KO-ra GRA-tsye"},
+  {de:"die Vorspeise",it:"l'antipasto",pro:"lan-ti-PAS-to"},
+  {de:"die Suppe",it:"la zuppa",pro:"la TSUP-pa"},
+  {de:"die Pasta",it:"la pasta",pro:"la PAS-ta"},
+  {de:"das Risotto",it:"il risotto",pro:"il ri-ZOT-to"},
+  {de:"das Hauptgericht",it:"il secondo",pro:"il se-KON-do"},
+  {de:"die Beilage",it:"il contorno",pro:"il kon-TOR-no"},
+  {de:"der Salat",it:"l'insalata",pro:"lin-sa-LA-ta"},
+  {de:"der Nachtisch",it:"il dolce",pro:"il DOL-che"},
+  {de:"die Panna Cotta",it:"la panna cotta",pro:"la PAN-na KOT-ta"},
+  {de:"das Tiramisu",it:"il tiramisù",pro:"il ti-ra-mi-SU"},
+  {de:"das Eis",it:"il gelato",pro:"il je-LA-to"},
+  {de:"ohne…",it:"senza…",pro:"SEN-tsa"},
+  {de:"mit mehr…",it:"con più…",pro:"kon PYU"},
+  {de:"gut durchgebraten",it:"ben cotto",pro:"ben KOT-to"},
+  {de:"medium / rosa",it:"al sangue",pro:"al SAN-gwe"},
+  {de:"scharf",it:"piccante",pro:"pik-KAN-te"},
+  {de:"nicht scharf",it:"non piccante",pro:"non pik-KAN-te"},
+  {de:"köstlich!",it:"Buonissimo!",pro:"bwo-NIS-si-mo!"},
+  {de:"Es war wunderbar!",it:"Era meraviglioso!",pro:"E-ra me-ra-vil-YO-zo!"},
+  {de:"Kompliment an den Koch!",it:"Complimenti al cuoco!",pro:"kom-pli-MEN-ti al KWO-ko!"},
+  {de:"vegetarisch",it:"vegetariano",pro:"ve-je-ta-RYA-no"},
+  {de:"vegan",it:"vegano",pro:"ve-GA-no"},
+  {de:"glutenfrei",it:"senza glutine",pro:"SEN-tsa GLU-ti-ne"},
+  {de:"Ich bin allergisch gegen…",it:"Sono allergico a…",pro:"SO-no al-LER-ji-ko a"},
+  {de:"die Flasche Wasser",it:"una bottiglia d'acqua",pro:"u-na bot-TIL-ya DAK-kwa"},
+  {de:"das Hauswein",it:"il vino della casa",pro:"il VEE-no DEL-la KA-za"},
+  {de:"ein Glas Rotwein",it:"un bicchiere di rosso",pro:"un bik-KYE-re di ROS-so"},
+  {de:"ein Glas Weißwein",it:"un bicchiere di bianco",pro:"un bik-KYE-re di BYAN-ko"},
+  {de:"Die Rechnung, bitte",it:"Il conto, per favore",pro:"il KON-to per fa-VO-re"},
+  {de:"Wir zahlen zusammen",it:"Paghiamo insieme",pro:"pa-GYA-mo in-SYE-me"},
+  {de:"Getrennt zahlen",it:"Conti separati",pro:"KON-ti se-pa-RA-ti"},
+  {de:"das Trinkgeld",it:"la mancia",pro:"la MAN-cha"},
+  {de:"Kreditkarte?",it:"Carta di credito?",pro:"KAR-ta di KRE-di-to?"},
+  {de:"Barzahlung",it:"pagamento in contanti",pro:"pa-ga-MEN-to in kon-TAN-ti"},
+  {de:"Für morgen reservieren",it:"Prenotare per domani",pro:"pre-no-TA-re per do-MA-ni"},
+  {de:"Können wir den Hund mitbringen?",it:"Possiamo portare il cane?",pro:"pos-SYA-mo por-TA-re il KA-ne?"},
+]},
+
+spiaggia:{label:"Spiaggia",emoji:"🏖️",color:"#1a6fa8",words:[
+  {de:"das Meer",it:"il mare",pro:"il MA-re"},
+  {de:"der Strand",it:"la spiaggia",pro:"la SPYAD-ja"},
+  {de:"der freie Strand",it:"la spiaggia libera",pro:"la SPYAD-ja LEE-be-ra"},
+  {de:"der Privatstrand",it:"la spiaggia privata",pro:"la SPYAD-ja pri-VA-ta"},
+  {de:"der Sonnenschirm",it:"l'ombrellone",pro:"lom-brel-LO-ne"},
+  {de:"der Liegestuhl",it:"il lettino",pro:"il let-TEE-no"},
+  {de:"die Strandmatte",it:"il telo mare",pro:"il TE-lo MA-re"},
+  {de:"das Handtuch",it:"l'asciugamano",pro:"la-shu-ga-MA-no"},
+  {de:"die Sonnencreme",it:"la crema solare",pro:"la KRE-ma so-LA-re"},
+  {de:"LSF 50",it:"fattore 50",pro:"fat-TO-re cin-KWAN-ta"},
+  {de:"die Sonnenbrille",it:"gli occhiali da sole",pro:"lyi ok-KYA-li da SO-le"},
+  {de:"der Hut",it:"il cappello",pro:"il kap-PEL-lo"},
+  {de:"die Badehose",it:"il costume da bagno",pro:"il kos-TU-me da BAN-yo"},
+  {de:"der Bikini",it:"il bikini",pro:"il bi-KEE-ni"},
+  {de:"die Flossen",it:"le pinne",pro:"le PIN-ne"},
+  {de:"die Maske",it:"la maschera",pro:"la MAS-ke-ra"},
+  {de:"der Schnorchel",it:"il boccaglio",pro:"il bok-KAL-yo"},
+  {de:"das Surfbrett",it:"il surf",pro:"il SURF"},
+  {de:"Es ist sehr heiß",it:"Fa molto caldo",pro:"fa MOL-to KAL-do"},
+  {de:"Das Wasser ist herrlich!",it:"L'acqua è fantastica!",pro:"LAK-kwa eh fan-TAS-ti-ka!"},
+  {de:"Wie warm ist das Wasser?",it:"Quant'è calda l'acqua?",pro:"kwan-TEH KAL-da LAK-kwa?"},
+  {de:"Ich möchte schwimmen",it:"Voglio nuotare",pro:"VOL-yo nwo-TA-re"},
+  {de:"ist Schwimmen erlaubt?",it:"È permesso nuotare?",pro:"eh per-MES-so nwo-TA-re?"},
+  {de:"Vorsicht! Strömung!",it:"Attenzione! Corrente!",pro:"at-ten-TSYO-ne! kor-REN-te!"},
+  {de:"die Welle",it:"l'onda",pro:"LON-da"},
+  {de:"der Sand",it:"la sabbia",pro:"la SAB-bya"},
+  {de:"der Felsen",it:"lo scoglio",pro:"lo SKOL-yo"},
+  {de:"die Muschel",it:"la conchiglia",pro:"la kon-KIL-ya"},
+  {de:"der Fisch",it:"il pesce",pro:"il PE-she"},
+  {de:"die Qualle",it:"la medusa",pro:"la me-DU-za"},
+  {de:"der Oktopus / Tintenfisch",it:"il polpo",pro:"il POL-po"},
+  {de:"der Seeigel",it:"il riccio di mare",pro:"il RIT-cho di MA-re"},
+  {de:"der Delphin",it:"il delfino",pro:"il del-FEE-no"},
+  {de:"Wie schön!",it:"Che bello!",pro:"ke BEL-lo!"},
+  {de:"Herrlicher Sonnenuntergang!",it:"Che tramonto meraviglioso!",pro:"ke tra-MON-to me-ra-vil-YO-zo!"},
+  {de:"der Bootsverleih",it:"il noleggio barche",pro:"il no-LED-jo BAR-ke"},
+  {de:"eine Bootsfahrt",it:"una gita in barca",pro:"u-na JEE-ta in BAR-ka"},
+  {de:"der Hafen",it:"il porto",pro:"il POR-to"},
+  {de:"der Rettungsschwimmer",it:"il bagnino",pro:"il ban-YEE-no"},
+  {de:"der Eisverkäufer",it:"il gelataio",pro:"il je-la-TA-yo"},
+  {de:"ein Eis bitte",it:"Un gelato per favore",pro:"un je-LA-to per fa-VO-re"},
+  {de:"Schokolade",it:"cioccolato",pro:"chok-ko-LA-to"},
+  {de:"Erdbeereis",it:"gelato alla fragola",pro:"je-LA-to AL-la FRA-go-la"},
+  {de:"Pistazieneis",it:"gelato al pistacchio",pro:"je-LA-to al pis-TAK-kyo"},
+  {de:"Zitroneneis",it:"gelato al limone",pro:"je-LA-to al li-MO-ne"},
+  {de:"die Strandbar",it:"il bar sulla spiaggia",pro:"il bar SUL-la SPYAD-ja"},
+  {de:"Aperitivo bitte",it:"Un aperitivo, per favore",pro:"un a-pe-ri-TEE-vo per fa-VO-re"},
+  {de:"ein Spritz",it:"uno Spritz",pro:"u-no SPRITZ"},
+  {de:"der Sonnenaufgang",it:"l'alba",pro:"LAL-ba"},
+]},
+
+cane:{label:"Con Akela",emoji:"🐕",color:"#4a7c59",words:[
+  {de:"der Hund",it:"il cane",pro:"il KA-ne"},
+  {de:"die Hündin",it:"la cagna",pro:"la KAN-ya"},
+  {de:"der Welpe",it:"il cucciolo",pro:"il KUT-cho-lo"},
+  {de:"die Leine",it:"il guinzaglio",pro:"il gwin-ZAL-yo"},
+  {de:"das Halsband",it:"il collare",pro:"il kol-LA-re"},
+  {de:"der Napf",it:"la ciotola",pro:"la CHO-to-la"},
+  {de:"das Hundefutter",it:"il cibo per cani",pro:"il CHI-bo per KA-ni"},
+  {de:"der Knochen",it:"l'osso",pro:"LOS-so"},
+  {de:"das Spielzeug",it:"il giocattolo",pro:"il jo-KAT-to-lo"},
+  {de:"der Ball",it:"la palla",pro:"la PAL-la"},
+  {de:"Sitz!",it:"Seduto!",pro:"se-DU-to!"},
+  {de:"Platz!",it:"Terra!",pro:"TER-ra!"},
+  {de:"Komm!",it:"Vieni!",pro:"VYE-ni!"},
+  {de:"Bleib!",it:"Fermo!",pro:"FER-mo!"},
+  {de:"Aus!",it:"Lascia!",pro:"LA-sha!"},
+  {de:"Pfui!",it:"No!",pro:"NO!"},
+  {de:"Braver Hund!",it:"Bravo cane!",pro:"BRA-vo KA-ne!"},
+  {de:"Gut gemacht!",it:"Bravo!",pro:"BRA-vo!"},
+  {de:"die Pfote",it:"la zampa",pro:"la TSAM-pa"},
+  {de:"der Schwanz",it:"la coda",pro:"la KO-da"},
+  {de:"das Fell",it:"il pelo",pro:"il PE-lo"},
+  {de:"die Schnauze",it:"il muso",pro:"il MU-zo"},
+  {de:"der Tierarzt",it:"il veterinario",pro:"il ve-te-ri-NA-ryo"},
+  {de:"der Impfpass",it:"il libretto sanitario",pro:"il li-BRET-to sa-ni-TA-ryo"},
+  {de:"gechipt",it:"con microchip",pro:"kon MI-kro-chip"},
+  {de:"kastriert",it:"castrato",pro:"kas-TRA-to"},
+  {de:"Ist hier hundefreundlich?",it:"È dog-friendly qui?",pro:"eh dog-FRIEND-li kwi?"},
+  {de:"Darf ich meinen Hund mitbringen?",it:"Posso portare il mio cane?",pro:"POS-so por-TA-re il MI-o KA-ne?"},
+  {de:"Beißt er?",it:"Morde?",pro:"MOR-de?"},
+  {de:"Er beißt nicht",it:"Non morde",pro:"non MOR-de"},
+  {de:"Er ist sehr brav",it:"È molto bravo",pro:"eh MOL-to BRA-vo"},
+  {de:"Wie süß!",it:"Che carino!",pro:"ke ka-REE-no!"},
+  {de:"Was für eine Rasse?",it:"Che razza è?",pro:"ke RAT-tsa eh?"},
+  {de:"Border Collie Mix",it:"È un incrocio di Border Collie",pro:"eh un in-KRO-cho di BOR-der KOL-li"},
+  {de:"Wie alt ist er?",it:"Quanti anni ha?",pro:"KWAN-ti AN-ni A?"},
+  {de:"der Spaziergang",it:"la passeggiata",pro:"la pas-sed-JA-ta"},
+  {de:"spazieren gehen",it:"andare a passeggio",pro:"an-DA-re a pas-SED-jo"},
+  {de:"der Park",it:"il parco",pro:"il PAR-ko"},
+  {de:"der Wald",it:"il bosco",pro:"il BOS-ko"},
+  {de:"der Weg / Pfad",it:"il sentiero",pro:"il sen-TYE-ro"},
+  {de:"das Feld",it:"il campo",pro:"il KAM-po"},
+  {de:"der Bach",it:"il ruscello",pro:"il ru-SHEL-lo"},
+  {de:"loslaufen!",it:"Via!",pro:"VYA!"},
+  {de:"Wasser für den Hund bitte",it:"Acqua per il cane, per favore",pro:"AK-kwa per il KA-ne per fa-VO-re"},
+  {de:"Darf der Hund mit an den Strand?",it:"I cani sono ammessi in spiaggia?",pro:"i KA-ni SO-no am-MES-si in SPYAD-ja?"},
+  {de:"der Hundebereich",it:"la zona cani",pro:"la TSO-na KA-ni"},
+  {de:"Hundeverboten",it:"Vietato l'accesso ai cani",pro:"vye-TA-to lat-CHES-so ai KA-ni"},
+  {de:"Leine erforderlich",it:"Tenere il cane al guinzaglio",pro:"te-NE-re il KA-ne al gwin-ZAL-yo"},
+]},
+
+amici:{label:"Rai & Margitta",emoji:"🏡",color:"#7a5c9e",words:[
+  {de:"Wir wohnen bei Rai und Margitta",it:"Abitiamo da Rai e Margitta",pro:"a-bi-TYA-mo da Rai e Mar-GIT-ta"},
+  {de:"Wir sind Freunde von Rai und Margitta",it:"Siamo amici di Rai e Margitta",pro:"SYA-mo a-MEE-chi di Rai e Mar-GIT-ta"},
+  {de:"die Gemeinschaft",it:"la comunità",pro:"la ko-mu-ni-TA"},
+  {de:"die Casetta / Tiny House",it:"la casetta",pro:"la ka-SET-ta"},
+  {de:"der Wohnwagen",it:"la roulotte",pro:"la ru-LOT"},
+  {de:"das Wohnmobil",it:"il camper",pro:"il KAM-per"},
+  {de:"der Stellplatz",it:"lo spazio",pro:"lo SPATS-yo"},
+  {de:"anschließen",it:"allacciarsi",pro:"al-lat-CHAR-si"},
+  {de:"Strom anschließen",it:"allacciarsi alla corrente",pro:"al-lat-CHAR-si AL-la kor-REN-te"},
+  {de:"Wasser anschließen",it:"allacciarsi all'acqua",pro:"al-lat-CHAR-si al-AK-kwa"},
+  {de:"der Garten",it:"il giardino",pro:"il jar-DEE-no"},
+  {de:"der Gemüsegarten",it:"l'orto",pro:"LOR-to"},
+  {de:"der Olivenbaum",it:"l'ulivo",pro:"lu-LEE-vo"},
+  {de:"der Weinstock",it:"la vite",pro:"la VEE-te"},
+  {de:"die Feige",it:"il fico",pro:"il FEE-ko"},
+  {de:"der Nachbar / die Nachbarin",it:"il vicino / la vicina",pro:"il vi-CHEE-no"},
+  {de:"die Hügel (Le Marche)",it:"le colline marchigiane",pro:"le kol-LEE-ne mar-ki-JA-ne"},
+  {de:"die Landschaft",it:"il paesaggio",pro:"il pa-e-ZAD-jo"},
+  {de:"der Sonnenuntergang",it:"il tramonto",pro:"il tra-MON-to"},
+  {de:"der Sonnenaufgang",it:"l'alba",pro:"LAL-ba"},
+  {de:"die Stille",it:"il silenzio",pro:"il si-LEN-tsyo"},
+  {de:"Wie schön ist es hier!",it:"Com'è bello qui!",pro:"ko-MEH BEL-lo kwi!"},
+  {de:"Wir fühlen uns sehr wohl",it:"Ci troviamo molto bene",pro:"chi tro-VYA-mo MOL-to BE-ne"},
+  {de:"Wir kommen aus München",it:"Veniamo da Monaco di Baviera",pro:"ve-NYA-mo da MO-na-ko di ba-VYE-ra"},
+  {de:"Wir bleiben eine Woche",it:"Rimaniamo una settimana",pro:"ri-ma-NYA-mo u-na set-ti-MA-na"},
+  {de:"zusammen essen",it:"mangiare insieme",pro:"man-JA-re in-SYE-me"},
+  {de:"zusammen kochen",it:"cucinare insieme",pro:"ku-chi-NA-re in-SYE-me"},
+  {de:"das Lagerfeuer",it:"il falò",pro:"il fa-LO"},
+  {de:"der Grill",it:"il barbecue / la griglia",pro:"il bar-be-KYU / la GRIL-ya"},
+  {de:"die Aussicht ist wunderschön",it:"La vista è meravigliosa",pro:"la VIS-ta eh me-ra-VIL-yo-za"},
+  {de:"die Terrasse",it:"la terrazza",pro:"la ter-RAT-tsa"},
+  {de:"Darf Akela hier frei laufen?",it:"Akela può correre libero qui?",pro:"AK-ela pwo kor-RE-re LEE-be-ro kwi?"},
+  {de:"Wo kann ich Müll entsorgen?",it:"Dove posso buttare la spazzatura?",pro:"DO-ve POS-so but-TA-re la spat-tsa-TU-ra?"},
+  {de:"die Dusche",it:"la doccia",pro:"la DOT-cha"},
+  {de:"das Badezimmer",it:"il bagno",pro:"il BAN-yo"},
+  {de:"das Trinkwasser",it:"l'acqua potabile",pro:"LAK-kwa po-TA-bi-le"},
+  {de:"bis nächstes Jahr!",it:"All'anno prossimo!",pro:"al-AN-no PROS-si-mo!"},
+  {de:"Ihr seid die besten Gastgeber!",it:"Siete i migliori ospiti!",pro:"SYE-te i mil-YO-ri OS-pi-ti!"},
+  {de:"Es war ein wunderschöner Aufenthalt",it:"È stato un soggiorno meraviglioso",pro:"eh STA-to un so-JOR-no me-ra-vil-YO-zo"},
+  {de:"Wir kommen wieder!",it:"Torneremo!",pro:"tor-ne-RE-mo!"},
+  {de:"die Gemeinschaft",it:"la comunità",pro:"la ko-mu-ni-TA"},
+  {de:"der Kreativraum",it:"lo spazio creativo",pro:"lo SPATS-yo kre-a-TEE-vo"},
+  {de:"Yoga auf der Terrasse",it:"Yoga in terrazza",pro:"YO-ga in ter-RAT-tsa"},
+  {de:"der Kräutergarten",it:"il giardino delle erbe",pro:"il jar-DEE-no DEL-le ER-be"},
+  {de:"das Gemeinschaftsessen",it:"il pranzo comunitario",pro:"il PRAN-tso ko-mu-ni-TA-ryo"},
+]},
+
+unterhaltung:{label:"Unterhaltung",emoji:"💬",color:"#c17f3a",words:[
+  // Supermarkt
+  {de:"500g Erdbeeren, bitte",it:"Mezzo chilo di fragole, per favore",pro:"MET-tso KEE-lo di FRA-go-le per fa-VO-re",cat:"🛒 Supermarkt"},
+  {de:"Wo finde ich die Erdbeeren?",it:"Dove trovo le fragole?",pro:"DO-ve TRO-vo le FRA-go-le?",cat:"🛒 Supermarkt"},
+  {de:"Ein Kilo Tomaten, bitte",it:"Un chilo di pomodori, per favore",pro:"un KEE-lo di po-mo-DO-ri per fa-VO-re",cat:"🛒 Supermarkt"},
+  {de:"Haben Sie frische Pasta?",it:"Avete pasta fresca?",pro:"a-VE-te PAS-ta FRES-ka?",cat:"🛒 Supermarkt"},
+  {de:"Kann ich ein Stück probieren?",it:"Posso assaggiare un pezzo?",pro:"POS-so as-sad-JA-re un PET-tso?",cat:"🛒 Supermarkt"},
+  {de:"Ein Stück von dem Käse dort",it:"Un pezzo di quel formaggio lì",pro:"un PET-tso di kwel for-MAD-jo LEE",cat:"🛒 Supermarkt"},
+  {de:"Nur die Hälfte bitte",it:"Solo la metà, per favore",pro:"SO-lo la me-TA per fa-VO-re",cat:"🛒 Supermarkt"},
+  {de:"Das ist zu viel",it:"È troppo",pro:"eh TROP-po",cat:"🛒 Supermarkt"},
+  {de:"Tüte bitte",it:"Una busta, per favore",pro:"u-na BUS-ta per fa-VO-re",cat:"🛒 Supermarkt"},
+  {de:"Kann ich mit Karte zahlen?",it:"Posso pagare con la carta?",pro:"POS-so pa-GA-re kon la KAR-ta?",cat:"🛒 Supermarkt"},
+  {de:"Ich glaube, da stimmt was nicht",it:"Credo che ci sia un errore",pro:"KRE-do ke chi SYA un er-RO-re",cat:"🛒 Supermarkt"},
+  {de:"Ich hätte gerne eine Quittung",it:"Vorrei lo scontrino",pro:"vor-REI lo skon-TREE-no",cat:"🛒 Supermarkt"},
+  // Restaurant
+  {de:"Zwei Portionen Antipasto, bitte",it:"Due porzioni di antipasto, per favore",pro:"DU-e por-TSYO-ni di an-ti-PAS-to per fa-VO-re",cat:"🍝 Restaurant"},
+  {de:"Was ist in diesem Gericht?",it:"Cosa c'è in questo piatto?",pro:"KO-za cheh in KWES-to PYAT-to?",cat:"🍝 Restaurant"},
+  {de:"Ist das sehr scharf?",it:"È molto piccante?",pro:"eh MOL-to pik-KAN-te?",cat:"🍝 Restaurant"},
+  {de:"Meine Frau isst kein Fleisch",it:"Mia moglie non mangia carne",pro:"MI-a MOL-ye non MAN-ja KAR-ne",cat:"🍝 Restaurant"},
+  {de:"Haben Sie etwas für Vegetarier?",it:"Avete qualcosa per vegetariani?",pro:"a-VE-te kwal-KO-za per ve-je-ta-RYA-ni?",cat:"🍝 Restaurant"},
+  {de:"Das schmeckt ausgezeichnet!",it:"È squisito!",pro:"eh skwi-ZEE-to!",cat:"🍝 Restaurant"},
+  {de:"Können wir bitte mehr Brot haben?",it:"Possiamo avere altro pane?",pro:"pos-SYA-mo a-VE-re AL-tro PA-ne?",cat:"🍝 Restaurant"},
+  {de:"Ich habe das nicht bestellt",it:"Non ho ordinato questo",pro:"non O or-di-NA-to KWES-to",cat:"🍝 Restaurant"},
+  {de:"Wir möchten noch eine Flasche Wein",it:"Vorremmo un'altra bottiglia di vino",pro:"vor-REM-mo u-NAL-tra bot-TIL-ya di VEE-no",cat:"🍝 Restaurant"},
+  {de:"Bitte packen Sie das ein",it:"Può fare un doggy bag?",pro:"pwo FA-re un DOG-gi bag?",cat:"🍝 Restaurant"},
+  {de:"Für morgen Abend reservieren",it:"Vorrei prenotare per domani sera",pro:"vor-REI pre-no-TA-re per do-MA-ni SE-ra",cat:"🍝 Restaurant"},
+  // Grillen / Fleisch
+  {de:"Wir möchten grillen",it:"Vogliamo fare il barbecue",pro:"vol-YA-mo FA-re il bar-be-KYU",cat:"🥩 Grillen"},
+  {de:"Ich hätte gerne ein schönes Stück Fleisch",it:"Vorrei un bel pezzo di carne",pro:"vor-REI un bel PET-tso di KAR-ne",cat:"🥩 Grillen"},
+  {de:"Was empfehlen Sie für den Grill?",it:"Cosa consiglia per la griglia?",pro:"KO-za kon-SIL-ya per la GRIL-ya?",cat:"🥩 Grillen"},
+  {de:"Ein Kilo Bratwurst, bitte",it:"Un chilo di salsicce, per favore",pro:"un KEE-lo di sal-SIT-che per fa-VO-re",cat:"🥩 Grillen"},
+  {de:"Haben Sie Grillkohle?",it:"Avete carbonella?",pro:"a-VE-te kar-bo-NEL-la?",cat:"🥩 Grillen"},
+  {de:"Und Grillzangen?",it:"E le pinze per il barbecue?",pro:"e le PIN-tse per il bar-be-KYU?",cat:"🥩 Grillen"},
+  {de:"Schön marmoriert, bitte",it:"Ben marmorizzato, per favore",pro:"ben mar-mo-rit-TSA-to per fa-VO-re",cat:"🥩 Grillen"},
+  {de:"Können Sie das in Scheiben schneiden?",it:"Può tagliarlo a fette?",pro:"pwo tal-YAR-lo a FET-te?",cat:"🥩 Grillen"},
+  // Strand
+  {de:"Sind hier noch Liegestühle frei?",it:"Ci sono ancora lettini liberi?",pro:"chi SO-no an-KO-ra let-TEE-ni LEE-be-ri?",cat:"🏖️ Strand"},
+  {de:"Was kostet ein Sonnenschirm für den Tag?",it:"Quanto costa un ombrellone per la giornata?",pro:"KWAN-to KOS-ta un om-brel-LO-ne per la jor-NA-ta?",cat:"🏖️ Strand"},
+  {de:"Ist das Meer heute ruhig?",it:"Il mare è calmo oggi?",pro:"il MA-re eh KAL-mo OD-ji?",cat:"🏖️ Strand"},
+  {de:"Dürfen Hunde an diesen Strand?",it:"I cani sono ammessi su questa spiaggia?",pro:"i KA-ni SO-no am-MES-si su KWES-ta SPYAD-ja?",cat:"🏖️ Strand"},
+  {de:"Wo kann ich snorkeln?",it:"Dove posso fare snorkeling?",pro:"DO-ve POS-so FA-re SNOR-ke-ling?",cat:"🏖️ Strand"},
+  {de:"Gibt es hier Seeigel?",it:"Ci sono ricci di mare qui?",pro:"chi SO-no RIT-chi di MA-re kwi?",cat:"🏖️ Strand"},
+  // Hund / Akela
+  {de:"Akela, komm! Guter Junge!",it:"Akela, vieni! Bravo ragazzo!",pro:"AK-ela VYE-ni! BRA-vo ra-GAT-tso!",cat:"🐕 Akela"},
+  {de:"Entschuldigung, mein Hund ist sehr freundlich",it:"Scusi, il mio cane è molto amichevole",pro:"SKU-zi il MI-o KA-ne eh MOL-to a-mi-KE-vo-le",cat:"🐕 Akela"},
+  {de:"Darf Akela mit Ihrem Hund spielen?",it:"Akela può giocare con il suo cane?",pro:"AK-ela pwo jo-KA-re kon il SWO KA-ne?",cat:"🐕 Akela"},
+  {de:"Ich suche einen Hundesalon",it:"Cerco un toelettatore per cani",pro:"CHER-ko un to-e-let-ta-TO-re per KA-ni",cat:"🐕 Akela"},
+  {de:"Wo ist der nächste Tierarzt?",it:"Dov'è il veterinario più vicino?",pro:"do-VEH il ve-te-ri-NA-ryo pyu vi-CHEE-no?",cat:"🐕 Akela"},
+  // Rai & Margitta
+  {de:"Wir sind Freunde von Rai und Margitta",it:"Siamo amici di Rai e Margitta",pro:"SYA-mo a-MEE-chi di Rai e Mar-GIT-ta",cat:"🏡 Petritoli"},
+  {de:"Wir wohnen gerade bei unseren Freunden",it:"In questo momento alloggiamo da amici",pro:"in KWES-to mo-MEN-to al-lo-DJA-mo da a-MEE-chi",cat:"🏡 Petritoli"},
+  {de:"Wir bleiben bis Samstag",it:"Rimaniamo fino a sabato",pro:"ri-ma-NYA-mo FEE-no a SA-ba-to",cat:"🏡 Petritoli"},
+  {de:"Wir kommen jedes Jahr hierher",it:"Veniamo qui ogni anno",pro:"ve-NYA-mo kwi ON-yi AN-no",cat:"🏡 Petritoli"},
+  {de:"Das ist unser erstes Mal in Le Marche",it:"È la nostra prima volta nelle Marche",pro:"eh la NOS-tra PREE-ma VOL-ta NEL-le MAR-ke",cat:"🏡 Petritoli"},
+  {de:"Petritoli ist ein wundervolles Dorf",it:"Petritoli è un paese meraviglioso",pro:"pet-ri-TO-li eh un pa-E-ze me-ra-vil-YO-zo",cat:"🏡 Petritoli"},
+  {de:"Wie lange fahren wir bis ans Meer?",it:"Quanto tempo ci vuole per arrivare al mare?",pro:"KWAN-to TEM-po chi vwO-le per ar-ri-VA-re al MA-re?",cat:"🏡 Petritoli"},
+  {de:"Gibt es hier einen Markt?",it:"C'è un mercato qui vicino?",pro:"cheh un mer-KA-to kwi vi-CHEE-no?",cat:"🏡 Petritoli"},
+  {de:"Was sollten wir unbedingt besichtigen?",it:"Cosa dovremmo assolutamente visitare?",pro:"KO-za do-VREM-mo as-so-lu-ta-MEN-te vi-zi-TA-re?",cat:"🏡 Petritoli"},
+]},
+
+};
+
+const SCENE_KEYS=["supermercato","caffe","ristorante","spiaggia","cane","amici","unterhaltung"];
+const ALL_SCENES=["mix",...SCENE_KEYS];
+
+/* STATE */
+let scene="mix", idx=0, flipped=false, speaking=false, dailyWords=[];
+
+function buildDaily(){
+  const day=Math.floor(Date.now()/864e5);
+  const scenes=SCENE_KEYS.filter(s=>s!=="unterhaltung");
+  const res=[];
+  scenes.forEach((sc,si)=>{
+    const ws=V[sc].words;
+    const i0=(day+si*3)%ws.length;
+    [0,1].forEach(k=>res.push({...ws[(i0+k)%ws.length],_sc:sc,_label:V[sc].label,_emoji:V[sc].emoji,_color:V[sc].color}));
+  });
+  for(let i=res.length-1;i>0;i--){const j=(day*7+i*13)%(i+1);[res[i],res[j]]=[res[j],res[i]];}
+  return res.slice(0,10);
+}
+
+function words(){return scene==="mix"?dailyWords:V[scene].words;}
+function color(){if(scene==="mix"){const w=words()[idx];return w?._color||"#c17f3a";}return V[scene].color;}
+
+function render(){
+  const ws=words(), w=ws[idx], c=color();
+
+  // dots — max 20 shown
+  const dotsEl=document.getElementById("dotsEl");
+  dotsEl.innerHTML="";
+  const showDots=Math.min(ws.length,20);
+  const step=Math.max(1,Math.floor(ws.length/20));
+  for(let i=0;i<showDots;i++){
+    const d=document.createElement("div");
+    d.className="dot";
+    const active=(Math.floor(idx/step)===i);
+    d.style.width=active?"22px":"7px";
+    d.style.background=active?c:"#ddd0be";
+    dotsEl.appendChild(d);
+  }
+
+  // badge
+  const badge=document.getElementById("badgeEl");
+  if(scene==="mix"&&w?._emoji){badge.style.display="block";badge.style.color=w._color;badge.style.background=w._color+"1a";badge.textContent=w._emoji+" "+w._label;}
+  else{badge.style.display="none";}
+
+  // card text — detect long strings
+  const dEl=document.getElementById("cardDe");
+  const iEl=document.getElementById("cardIt");
+  dEl.textContent=w?.de||"";
+  iEl.textContent=w?.it||"";
+  const isLong=(w?.de||"").length>30||(w?.it||"").length>30;
+  dEl.className="card-de"+(isLong?" sentence":"");
+  iEl.className="card-it"+(isLong?" sentence":"");
+
+  // category label (Unterhaltung)
+  const catEl=document.getElementById("catLabel");
+  if(w?.cat){catEl.style.display="block";catEl.textContent=w.cat;}
+  else{catEl.style.display="none";}
+
+  // pronunciation → speak button label
+  document.getElementById("speakPro").textContent=w?.pro||"";
+  // speak button label: show "anhören" if pro is long
+  if(!w?.pro)document.getElementById("speakPro").textContent="anhören";
+
+  // card back color
+  const back=document.getElementById("cardBack");
+  back.style.background=`linear-gradient(145deg,${c}f0,${c}bb)`;
+  back.style.boxShadow=`0 14px 40px ${c}55,0 4px 12px ${c}33`;
+
+  // front lang color
+  document.getElementById("frontLang").style.color=c;
+
+  // nav
+  const nb=document.getElementById("nextBtn");
+  nb.style.background=idx===ws.length-1?"#eedccc":c;
+  nb.style.boxShadow=idx===ws.length-1?"":(`0 4px 16px ${c}55`);
+  document.getElementById("prevBtn").disabled=idx===0;
+  document.getElementById("nextBtn").disabled=idx===ws.length-1;
+  document.getElementById("countEl").textContent=`${idx+1} / ${ws.length}`;
+
+  document.getElementById("subEl").textContent=scene==="mix"
+    ?`Heute: ${ws.length} Vokabeln aus allen Szenen`
+    :`${ws.length} Einträge · ${V[scene].label}`;
+
+  if(flipped){flipped=false;document.getElementById("cardInner").classList.remove("flipped");}
+  stopSpeak();
+}
+
+function renderTabs(){
+  const el=document.getElementById("tabsEl");
+  el.innerHTML="";
+  ALL_SCENES.forEach(sc=>{
+    const btn=document.createElement("button");
+    btn.className="tab"+(sc===scene?" active":"");
+    const c=sc==="mix"?"#c17f3a":V[sc].color;
+    if(sc===scene){btn.style.background=c;btn.style.borderColor=c;btn.style.boxShadow=`0 4px 14px ${c}44`;}
+    btn.innerHTML=sc==="mix"?`<span>☀️</span><span>Tages-Mix</span>`:`<span>${V[sc].emoji}</span><span>${V[sc].label}</span>`;
+    btn.onclick=()=>{scene=sc;idx=0;renderTabs();render();};
+    el.appendChild(btn);
+  });
+}
+
+/* FLIP */
+document.getElementById("cardWrap").addEventListener("click",()=>{
+  flipped=!flipped;
+  document.getElementById("cardInner").classList.toggle("flipped",flipped);
+  if(flipped)stopSpeak();
+});
+
+/* NAVIGATE */
+function navigate(dir){
+  const ws=words(),next=idx+dir;
+  if(next<0||next>=ws.length)return;
+  const wrap=document.getElementById("cardWrap");
+  wrap.style.setProperty("--tx",dir>0?"-45px":"45px");
+  wrap.style.setProperty("--tx-from",dir>0?"45px":"-45px");
+  wrap.classList.add("out");
+  setTimeout(()=>{wrap.classList.remove("out");idx=next;render();wrap.classList.add("in");setTimeout(()=>wrap.classList.remove("in"),200);},180);
+}
+
+/* SPEAK */
+let itVoice=null;
+function loadVoices(){const vs=window.speechSynthesis.getVoices();itVoice=vs.find(v=>v.lang.startsWith("it"))||null;}
+if(window.speechSynthesis){window.speechSynthesis.onvoiceschanged=loadVoices;loadVoices();}
+
+function stopSpeak(){
+  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  speaking=false;
+  document.getElementById("speakBtn").classList.remove("active");
+  document.getElementById("speakIcon").textContent="▶";
+}
+
+function handleSpeak(e){
+  e.stopPropagation();
+  if(!window.speechSynthesis)return;
+  if(speaking){stopSpeak();return;}
+  const w=words()[idx];
+  if(!w)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(w.it);
+  u.lang="it-IT";u.rate=0.82;
+  loadVoices();if(itVoice)u.voice=itVoice;
+  u.onstart=()=>{speaking=true;document.getElementById("speakBtn").classList.add("active");document.getElementById("speakIcon").textContent="🔊";};
+  u.onend=u.onerror=stopSpeak;
+  window.speechSynthesis.speak(u);
+}
+
+/* SWIPE */
+let tx0=null;
+const wrap=document.getElementById("cardWrap");
+wrap.addEventListener("touchstart",e=>{tx0=e.touches[0].clientX;},{passive:true});
+wrap.addEventListener("touchend",e=>{
+  if(tx0===null)return;
+  const dx=e.changedTouches[0].clientX-tx0;tx0=null;
+  if(Math.abs(dx)>48)navigate(dx<0?1:-1);
+},{passive:true});
+
+/* INIT */
+document.getElementById("dateEl").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+dailyWords=buildDaily();
+renderTabs();
+render();
+</script>
+</body>
+</html>
